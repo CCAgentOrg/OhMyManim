@@ -32,6 +32,14 @@ class TTSAgent(Agent):
         self.info("Starting TTS generation...")
         self.update_progress(0, "Generating audio...", "tts")
         
+        # Check if we have valid scenes data from script agent
+        if not context.scenes or not isinstance(context.scenes, dict):
+            return AgentResult.error(
+                error="No valid script data available",
+                message="Script generation failed or returned invalid data. "
+                        "Cannot generate audio without scene information."
+            )
+        
         try:
             # Initialize TTS provider
             await self._init_tts_provider()
@@ -44,6 +52,11 @@ class TTSAgent(Agent):
             
             # Generate audio for each scene
             scenes = context.scenes.get("scenes", [])
+            if not scenes:
+                return AgentResult.error(
+                    error="No scenes to generate audio for",
+                    message="Script agent returned empty scenes list"
+                )
             audio_data = await self._generate_audio_fragments(
                 scenes=scenes,
                 topic=context.topic,

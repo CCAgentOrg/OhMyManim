@@ -7,6 +7,7 @@ from .openai import OpenAIProvider
 from .anthropic import AnthropicProvider
 from .ollama import OllamaProvider
 from .nvidia import NvidiaProvider
+from .openrouter import OpenRouterProvider
 
 
 # Registry of provider classes
@@ -15,6 +16,7 @@ PROVIDER_CLASSES: Dict[str, Type[LLMProvider]] = {
     "anthropic": AnthropicProvider,
     "ollama": OllamaProvider,
     "nvidia": NvidiaProvider,
+    "openrouter": OpenRouterProvider,
 }
 
 
@@ -142,6 +144,14 @@ def _load_config_from_env() -> Dict[str, Any]:
     if os.getenv("NVIDIA_BASE_URL"):
         config["NVIDIA_BASE_URL"] = os.getenv("NVIDIA_BASE_URL")
     
+    # OpenRouter config
+    if os.getenv("OPENROUTER_API_KEY"):
+        config["OPENROUTER_API_KEY"] = os.getenv("OPENROUTER_API_KEY")
+    if os.getenv("OPENROUTER_MODEL"):
+        config["OPENROUTER_MODEL"] = os.getenv("OPENROUTER_MODEL")
+    if os.getenv("OPENROUTER_BASE_URL"):
+        config["OPENROUTER_BASE_URL"] = os.getenv("OPENROUTER_BASE_URL")
+    
     return config
 
 
@@ -199,8 +209,8 @@ def _detect_available_provider(config: Dict[str, Any]) -> Optional[str]:
     Returns:
         Provider name if found, None otherwise
     """
-    # Priority order: Nvidia -> OpenAI -> Anthropic -> Ollama
-    for provider_name in ["nvidia", "openai", "anthropic", "ollama"]:
+    # Priority order: OpenRouter -> Nvidia -> OpenAI -> Anthropic -> Ollama
+    for provider_name in ["openrouter", "nvidia", "openai", "anthropic", "ollama"]:
         try:
             provider = get_provider(provider_name, config)
             if provider.is_available():

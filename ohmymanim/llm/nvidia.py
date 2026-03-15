@@ -1,4 +1,8 @@
-"""Nvidia NIMS LLM Provider - BYOLLM via Nvidia Inference Microservices."""
+"""Kilo Gateway LLM Provider - BYOLLM via Kilo AI Gateway.
+
+Uses Kilo Gateway (https://api.kilo.ai/api/gateway) for inference.
+Supports free models including MiniMax M2.5, Nemotron, and more.
+"""
 
 import json
 import os
@@ -14,40 +18,28 @@ from .base import LLMProvider
 
 
 class NvidiaProvider(LLMProvider):
-    """Nvidia NIMS (Inference Microservices) provider.
-    
-    Uses Nvidia's managed AI services for LLM inference.
-    Supports free models: Llama 3.1 8B/70B via Nvidia NIMS free tier.
+    """Kilo Gateway provider with free models.
     
     Environment Variables:
-        KILO_API_KEY: Nvidia/Kilo API token (JWT format)
-        NVIDIA_MODEL: Model to use (default: free tier model)
-        NVIDIA_BASE_URL: Base URL (default: https://api.kilo.run/v1)
+        KILO_API_KEY: API token for Kilo Gateway
+        NVIDIA_MODEL: Model to use (default: minimax/minimax-m2.5:free)
+        NVIDIA_BASE_URL: Base URL (default: https://api.kilo.ai/api/gateway)
     
     Free Models Available:
-        - meta/llama-3.1-8b-instruct (recommended, fast)
-        - meta/llama-3.1-70b-instruct (more capable)
-        - mistralai/mistral-7b-instruct-v0.3
-    
-    Example:
-        provider = NvidiaProvider(
-            api_key="eyJhbGciOiJIUzI1NiIs...",
-            model="meta/llama-3.1-8b-instruct"
-        )
-        
-        response = provider.chat_completion([
-            {"role": "user", "content": "Explain quantum computing"}
-        ])
+        - minimax/minimax-m2.5:free (default, excellent reasoning)
+        - nvidia/nemotron-3-super-120b-a12b:free (powerful)
+        - kilo-auto/free (auto-selected)
+        - arcee-ai/trinity-large-preview:free
     """
     
-    # Free tier models (no cost)
-    DEFAULT_MODEL = "meta/llama-3.1-8b-instruct"
+    DEFAULT_MODEL = "minimax/minimax-m2.5:free"
     FREE_MODELS = [
-        "meta/llama-3.1-8b-instruct",      # Fast, good for most tasks
-        "meta/llama-3.1-70b-instruct",     # More capable, slower
-        "mistralai/mistral-7b-instruct-v0.3",  # Alternative option
+        "minimax/minimax-m2.5:free",
+        "nvidia/nemotron-3-super-120b-a12b:free",
+        "kilo-auto/free",
+        "arcee-ai/trinity-large-preview:free",
     ]
-    DEFAULT_BASE_URL = "https://api.kilo.run/v1"
+    DEFAULT_BASE_URL = "https://api.kilo.ai/api/gateway"
     
     def __init__(
         self,
@@ -56,10 +48,10 @@ class NvidiaProvider(LLMProvider):
         base_url: Optional[str] = None,
         timeout: float = 120.0
     ):
-        """Initialize Nvidia NIMS provider.
+        """Initialize Kilo Gateway provider.
         
         Args:
-            api_key: Nvidia/Kilo API token. If None, reads from KILO_API_KEY
+            api_key: Kilo API key. If None, reads from KILO_API_KEY
             model: Model identifier. If None, uses NVIDIA_MODEL or default
             base_url: API base URL. If None, uses NVIDIA_BASE_URL or default
             timeout: Request timeout in seconds
@@ -70,7 +62,7 @@ class NvidiaProvider(LLMProvider):
                 "Install with: pip install httpx"
             )
         
-        self._api_key = api_key or os.getenv("KILO_API_KEY") or os.getenv("NVIDIA_API_KEY")
+        self._api_key = api_key or os.getenv("KILO_API_KEY")
         self._model = model or os.getenv("NVIDIA_MODEL") or self.DEFAULT_MODEL
         self._base_url = base_url or os.getenv("NVIDIA_BASE_URL") or self.DEFAULT_BASE_URL
         self._timeout = timeout
@@ -111,7 +103,7 @@ class NvidiaProvider(LLMProvider):
             The generated text response
         """
         if not self.is_available():
-            raise RuntimeError("Nvidia provider not available - check KILO_API_KEY")
+            raise RuntimeError("Kilo Gateway provider not available - check KILO_API_KEY")
         
         use_model = model or self._model
         use_max_tokens = max_tokens or 4000
@@ -123,34 +115,21 @@ class NvidiaProvider(LLMProvider):
             "temperature": temperature,
             "stream": False
         }
-        
-        # Add any additional parameters
         payload.update(kwargs)
         
         try:
             client = self._get_client()
             response = client.post("/chat/completions", json=payload)
             response.raise_for_status()
-            
             data = response.json()
-            
-            if "choices" not in data or not data["choices"]:
-                raise RuntimeError(f"No completion in response: {data}")
-            
-            content = data["choices"][0]["message"]["content"]
-            return content
-            
+            return data["choices"][0]["message"]["content"]
         except httpx.HTTPStatusError as e:
-            raise RuntimeError(f"Nvidia API error: {e.response.status_code} - {e.response.text}")
+            raise RuntimeError(f"Kilo API error: {e.response.status_code} - {e.response.text}")
         except Exception as e:
-            raise RuntimeError(f"Error calling Nvidia API: {e}")
+            raise RuntimeError(f"Error calling Kilo API: {e}")
     
     def is_available(self) -> bool:
-        """Check if provider is available (has API key).
-        
-        Returns:
-            True if KILO_API_KEY is configured
-        """
+        """Check if provider is available (has API key)."""
         return bool(self._api_key)
     
     @property
@@ -170,3 +149,8 @@ class NvidiaProvider(LLMProvider):
     def __repr__(self) -> str:
         """String representation."""
         return f"NvidiaProvider(model={self._model}, base_url={self._base_url})"
+    
+    def __del__(self):
+        """Cleanup client on deletion."""
+        if self._client:
+            self._client.close()

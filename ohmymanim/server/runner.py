@@ -41,9 +41,11 @@ async def run_video_generation(job_id: str) -> None:
         # Phase 1: Research
         # Create composer with provider
         composer = VideoComposer(
-            provider=provider,
-            duration=job.duration,
-            language=job.language,
+            llm=provider,
+            config={
+                "duration": job.duration,
+                "language": job.language,
+            },
         )
 
         # Run research

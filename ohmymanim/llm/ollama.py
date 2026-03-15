@@ -6,31 +6,54 @@ from .base import LLMProvider
 
 
 class OllamaProvider(LLMProvider):
-    """Ollama local LLM provider.
+    """Ollama LLM provider.
     
-    Supports any model available through Ollama (Llama 3.1, Mistral, etc.).
-    Connects to a local or remote Ollama server.
+    Supports:
+    - Local Ollama server (no auth required)
+    - Ollama Cloud (API key auth)
+    
+    Environment Variables:
+        OLLAMA_BASE_URL: Server URL (default: http://localhost:11434)
+        OLLAMA_MODEL: Model to use (default: llama3.1)
+        OLLAMA_CLOUD_API_KEY: API key for Ollama Cloud
     """
     
-    DEFAULT_MODEL = "llama3.1"
+    DEFAULT_MODEL = "tinyllama"
     DEFAULT_BASE_URL = "http://localhost:11434"
+    CLOUD_BASE_URL = "https://api.ollama.com/v1"  # Hypothetical cloud URL
     
     def __init__(
         self,
         base_url: Optional[str] = None,
         model: Optional[str] = None,
+        api_key: Optional[str] = None,
         **kwargs
     ):
         """Initialize Ollama provider.
         
         Args:
-            base_url: Ollama server URL (default: http://localhost:11434)
-            model: Model to use (default: llama3.1)
+            base_url: Ollama server URL
+            model: Model to use
+            api_key: API key for Ollama Cloud (optional)
             **kwargs: Additional parameters
         """
         import os
         
+        # Check for Ollama Cloud API key - only use cloud mode if explicitly configured
+        cloud_api_key = api_key or os.environ.get("OLLAMA_CLOUD_API_KEY")
+        
+        # Default to local unless cloud is explicitly set
         self._base_url = base_url or os.environ.get("OLLAMA_BASE_URL", self.DEFAULT_BASE_URL)
+        
+        # Only use cloud mode if API key is set AND base URL is cloud
+        if cloud_api_key and "ollama.com" in self._base_url:
+            self._api_key = cloud_api_key
+            self._is_cloud = True
+        else:
+            # Local mode - no API key needed
+            self._api_key = None
+            self._is_cloud = False
+        
         self._model = model or os.environ.get("OLLAMA_MODEL", self.DEFAULT_MODEL)
         self._client = None
         
@@ -41,9 +64,15 @@ class OllamaProvider(LLMProvider):
         try:
             import httpx
             
+            # Build headers
+            headers = {}
+            if self._api_key:
+                headers["Authorization"] = f"Bearer {self._api_key}"
+            
             self._client = httpx.Client(
                 base_url=self._base_url,
-                timeout=120.0  # Longer timeout for local models
+                headers=headers,
+                timeout=120.0
             )
         except ImportError:
             self._client = None
