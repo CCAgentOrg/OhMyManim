@@ -1,0 +1,21 @@
+{
+  "name": "explainer",
+  "description": "Explainer video format for complex topics",
+  "format": {
+    "structure": [
+      {"section": "problem", "duration": 10, "description": "What problem does this solve?"},
+      {"section": "how_it_works", "duration": 25, "description": "Step-by-step explanation"},
+      {"section": "analogy", "duration": 15, "description": "Relatable analogy"},
+      {"section": "summary", "duration": 10, "description": "Quick recap"}
+    ],
+    "visual_style": "animated_diagrams",
+    "narration_style": "conversational",
+    "target_audience": "curious_learners"
+  },
+  "suggested_topics": [
+    "Technology explained",
+    "Business concepts",
+    "Science phenomena",
+    "Social issues"
+  ]
+}

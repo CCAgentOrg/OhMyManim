@@ -1,0 +1,21 @@
+{
+  "name": "news",
+  "description": "News brief format for current events",
+  "format": {
+    "structure": [
+      {"section": "headline", "duration": 5, "description": "Breaking news headline"},
+      {"section": "context", "duration": 15, "description": "Background context"},
+      {"section": "impact", "duration": 20, "description": "Why it matters"},
+      {"section": "next_steps", "duration": 10, "description": "What to watch for"}
+    ],
+    "visual_style": "infographics",
+    "narration_style": "journalistic",
+    "target_audience": "general_public"
+  },
+  "suggested_topics": [
+    "Market updates",
+    "Policy changes",
+    "Technology news",
+    "Industry trends"
+  ]
+}

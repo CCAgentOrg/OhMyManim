@@ -1,0 +1,21 @@
+{
+  "name": "marketing",
+  "description": "Marketing video format for products/services",
+  "format": {
+    "structure": [
+      {"section": "hook", "duration": 5, "description": "Attention-grabbing intro"},
+      {"section": "problem", "duration": 10, "description": "Pain point identification"},
+      {"section": "solution", "duration": 20, "description": "Product/service reveal"},
+      {"section": "cta", "duration": 5, "description": "Call to action"}
+    ],
+    "visual_style": "dynamic_animations",
+    "narration_style": "persuasive",
+    "target_audience": "potential_customers"
+  },
+  "suggested_topics": [
+    "Product features",
+    "Service benefits",
+    "Brand stories",
+    "Customer testimonials"
+  ]
+}

@@ -1,0 +1,78 @@
+[project]
+name = "ohmymanim"
+version = "0.1.0"
+description = "Oh-My-Opencode inspired agentic video creation harness using Manim"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "OhMyOpenCode Team", email = "team@ohmymanim.dev" }
+]
+keywords = ["manim", "ai", "video-generation", "education", "animation", "llm"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    # LLM providers
+    "openai>=1.0.0",
+    "anthropic>=0.18.0",
+    
+    # TTS
+    "gtts>=2.5.0",
+    
+    # Video/Audio processing
+    "ffmpeg-python>=0.2.0",
+    
+    # Server & API
+    "fastapi>=0.100.0",
+    "uvicorn>=0.27.0",
+    "httpx>=0.25.0",
+    
+    # CLI
+    "click>=8.1.0",
+    "rich>=13.0.0",
+    
+    # Config & Utilities
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "black>=24.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+]
+
+[project.scripts]
+ohmymanim = "ohmymanim.cli.main:cli"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ohmymanim"]
+
+[tool.black]
+line-length = 100
+target-version = ['py310', 'py311', 'py312']
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false

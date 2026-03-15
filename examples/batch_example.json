@@ -1,0 +1,38 @@
+{
+  "description": "Example batch job for creating multiple educational videos",
+  "defaults": {
+    "duration_seconds": 120,
+    "language": "en",
+    "template": "educational",
+    "provider": "anthropic",
+    "checkpoint_mode": "auto_approve"
+  },
+  "videos": [
+    {
+      "topic": "Photosynthesis: How Plants Make Food",
+      "duration_seconds": 150,
+      "keywords": ["biology", "plants", "energy"]
+    },
+    {
+      "topic": "The Solar System Explained",
+      "duration_seconds": 180,
+      "template": "explainer"
+    },
+    {
+      "topic": "Introduction to Quantum Computing",
+      "duration_seconds": 200,
+      "provider": "openai",
+      "model": "gpt-4"
+    },
+    {
+      "topic": "Climate Change: Causes and Effects",
+      "duration_seconds": 120,
+      "keywords": ["environment", "global warming"]
+    },
+    {
+      "topic": "The History of the Internet",
+      "duration_seconds": 160,
+      "template": "deep_dive"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "educational",
+  "description": "Educational video format for learning",
+  "format": {
+    "structure": [
+      {"section": "hook", "duration": 5, "description": "Attention-grabbing intro"},
+      {"section": "concept", "duration": 20, "description": "Core concept explanation"},
+      {"section": "example", "duration": 15, "description": "Real-world example"},
+      {"section": "summary", "duration": 10, "description": "Key takeaways"}
+    ],
+    "visual_style": "clean_diagrams",
+    "narration_style": "explain_like_five",
+    "target_audience": "students"
+  },
+  "suggested_topics": [
+    "Scientific concepts",
+    "Historical events",
+    "Mathematical formulas",
+    "Programming concepts"
+  ]
+}

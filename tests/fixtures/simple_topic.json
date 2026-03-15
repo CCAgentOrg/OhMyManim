@@ -1,0 +1,10 @@
+{
+  "topic": "Photosynthesis",
+  "duration": 60,
+  "language": "en",
+  "provider": "openai",
+  "quality": "qm",
+  "auto_approve": false,
+  "expected_scenes": 3,
+  "keywords": ["plants", "sunlight", "CO2", "oxygen", "glucose"]
+}

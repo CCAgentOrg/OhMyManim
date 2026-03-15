@@ -1,0 +1,56 @@
+You are a Manim code fixer. Given a Manim script with errors, fix them.
+
+## Original Scene Plan
+
+```json
+{scene_json}
+```
+
+## Current Manim Code
+
+```python
+{manim_code}
+```
+
+## Error Output
+
+```
+{error_output}
+```
+
+## Fix Requirements
+
+1. **Preserve Intent**: Keep the original animation logic
+2. **Fix Syntax**: Correct any Python syntax errors
+3. **Fix Manim API**: Update deprecated or incorrect Manim calls
+4. **Fix Anti-Overlapping**: Ensure no text elements overlap
+
+## Common Fixes
+
+1. **Import errors**: Use correct imports
+   ```python
+   from manim import *  # Manim Community
+   ```
+
+2. **Text positioning**: Add buffers
+   ```python
+   text.to_edge(UP, buff=0.5)  # Not text.to_edge(UP)
+   ```
+
+3. **Animation methods**: Use correct method names
+   - `Write` for text
+   - `FadeIn` / `FadeOut` for fading
+   - `Transform` for morphing
+
+4. **Color usage**: Use predefined colors only
+   ```python
+   color=RED  # Not color="#FF0000"
+   ```
+
+5. **Group operations**: Use VGroup properly
+   ```python
+   group = VGroup(obj1, obj2)
+   group.arrange(DOWN, buff=0.3)
+   ```
+
+Return ONLY the fixed Python code, no explanations.
