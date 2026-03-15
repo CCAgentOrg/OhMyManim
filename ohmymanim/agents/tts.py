@@ -126,6 +126,11 @@ class TTSAgent(Agent):
         output_dir.mkdir(parents=True, exist_ok=True)
         
         for i, scene in enumerate(scenes):
+            # Skip invalid scene entries
+            if not isinstance(scene, dict):
+                self.warning(f"Scene {i+1} is not a dictionary, skipping")
+                continue
+            
             narration = scene.get("narration", "")
             if not narration:
                 continue
@@ -210,6 +215,8 @@ class TTSAgent(Agent):
         # Combine all narration
         narration_lines = []
         for scene in scenes:
+            if not isinstance(scene, dict):
+                continue
             narration = scene.get("narration", "")
             if narration:
                 narration_lines.append(narration)

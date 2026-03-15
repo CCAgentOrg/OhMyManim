@@ -202,15 +202,27 @@ Return ONLY valid JSON, no additional text."""
         Returns:
             Scenes data dictionary
         """
+        original_response = response
+        
+        # Try to extract JSON from markdown code block first
+        code_block_match = re.search(r'```(?:json)?\s*\n(.*?)```', response, re.DOTALL)
+        if code_block_match:
+            response = code_block_match.group(1).strip()
+        
         # Try to extract JSON
         json_match = re.search(r'\{.*\}', response, re.DOTALL)
         if json_match:
             try:
                 data = json.loads(json_match.group())
+                self.info(f"Successfully parsed {len(data.get('scenes', []))} scenes")
                 # Validate and fix scenes
                 return self._validate_scenes(data, duration)
-            except json.JSONDecodeError:
-                pass
+            except json.JSONDecodeError as e:
+                self.warning(f"JSON parse failed: {e}")
+                self.debug(f"Response content: {response[:500]}")
+        
+        # Log the original response for debugging
+        self.warning(f"Failed to parse scenes, using template. Original response: {original_response[:200]}")
         
         # Fallback to template
         return self._template_scenes(topic, num_scenes, duration)
@@ -226,10 +238,39 @@ Return ONLY valid JSON, no additional text."""
             Validated scenes data
         """
         scenes = data.get("scenes", [])
+        topic = data.get("topic", "Unknown")
+        
+        # Convert string scenes to dictionaries
+        converted_scenes = []
+        for i, scene in enumerate(scenes):
+            if isinstance(scene, str):
+                # Convert string to scene dict
+                converted_scenes.append({
+                    "name": f"Scene {i+1}",
+                    "narration": scene,
+                    "visual": f"Display text about: {scene[:50]}...",
+                    "start": i * (duration // max(len(scenes), 1)),
+                    "end": (i + 1) * (duration // max(len(scenes), 1))
+                })
+            elif isinstance(scene, dict):
+                converted_scenes.append(scene)
+        
+        scenes = converted_scenes
+        
+        # Ensure all scenes have required fields
+        for i, scene in enumerate(scenes):
+            if "narration" not in scene:
+                scene["narration"] = f"Information about {topic}"
+            if "visual" not in scene:
+                scene["visual"] = "Display key information"
+            if "name" not in scene:
+                scene["name"] = f"Scene {i+1}"
+        
+        data["scenes"] = scenes
         
         # Ensure we have scenes
         if not scenes:
-            return self._template_scenes(data.get("topic", "Unknown"), len(scenes), duration)
+            return self._template_scenes(topic, 4, duration)
         
         # Fix timing if needed
         scene_duration = duration // len(scenes)
