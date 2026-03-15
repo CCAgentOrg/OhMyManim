@@ -17,17 +17,22 @@ class NvidiaProvider(LLMProvider):
     """Nvidia NIMS (Inference Microservices) provider.
     
     Uses Nvidia's managed AI services for LLM inference.
-    Supports models like Llama, Mixtral, Nemotron via Nvidia NIMS.
+    Supports free models: Llama 3.1 8B/70B via Nvidia NIMS free tier.
     
     Environment Variables:
-        KILO_API_KEY: Nvidia API token (JWT format)
-        NVIDIA_MODEL: Model to use (default: meta/llama-3.1-405b-instruct)
+        KILO_API_KEY: Nvidia/Kilo API token (JWT format)
+        NVIDIA_MODEL: Model to use (default: free tier model)
         NVIDIA_BASE_URL: Base URL (default: https://api.kilo.run/v1)
+    
+    Free Models Available:
+        - meta/llama-3.1-8b-instruct (recommended, fast)
+        - meta/llama-3.1-70b-instruct (more capable)
+        - mistralai/mistral-7b-instruct-v0.3
     
     Example:
         provider = NvidiaProvider(
             api_key="eyJhbGciOiJIUzI1NiIs...",
-            model="meta/llama-3.1-405b-instruct"
+            model="meta/llama-3.1-8b-instruct"
         )
         
         response = provider.chat_completion([
@@ -35,7 +40,13 @@ class NvidiaProvider(LLMProvider):
         ])
     """
     
-    DEFAULT_MODEL = "meta/llama-3.1-405b-instruct"
+    # Free tier models (no cost)
+    DEFAULT_MODEL = "meta/llama-3.1-8b-instruct"
+    FREE_MODELS = [
+        "meta/llama-3.1-8b-instruct",      # Fast, good for most tasks
+        "meta/llama-3.1-70b-instruct",     # More capable, slower
+        "mistralai/mistral-7b-instruct-v0.3",  # Alternative option
+    ]
     DEFAULT_BASE_URL = "https://api.kilo.run/v1"
     
     def __init__(

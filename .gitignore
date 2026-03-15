@@ -19,61 +19,46 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-MANIFEST
 
 # Virtual environments
 venv/
-env/
 ENV/
-.venv/
+env/
+.venv
 
-# Environment variables
-.env
-.env.local
-.env.*.local
-
-# IDE
+# IDEs
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
 
-# macOS
-.DS_Store
+# Environment variables
+.env
+.env.local
+.env.*.local
 
-# Testing
-.coverage
-.pytest_cache/
-htmlcov/
-.tox/
-
-# MyPy
-.mypy_cache/
-.dmypy.json
-dmypy.json
-
-# Job outputs
-outputs/
-jobs/
+# Manim/Video outputs
+ManimVideos/
+media/
 *.mp4
 *.mp3
-*.mov
 *.wav
-media/
-
-# Manim
-manim_videos/
-partial_movie_files/
+*.mov
 
 # Logs
 *.log
 logs/
 
-# Database
-*.db
-*.sqlite
-*.sqlite3
+# OS
+.DS_Store
+Thumbs.db
 
-# Node (if using frontend)
-node_modules/
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Job outputs
+jobs/
+runs/
